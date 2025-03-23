@@ -1,0 +1,186 @@
+<script lang="ts">
+	import { browser } from '$app/environment';
+	import { onDestroy, onMount } from 'svelte';
+	import { fade, fly } from 'svelte/transition';
+	import { theme } from '$lib/stores/store';
+
+	let showMobileNavbar = $state(false),
+		showNavbarStyle = $state(false),
+		showNavbar = $state(true),
+		lastScrollTop = $state(0);
+
+	const handleToggleMobileNavbar = () => {
+		showMobileNavbar = !showMobileNavbar;
+	};
+
+	const handleScroll = () => {
+		let screenViewHeight = Math.round(window.innerHeight / 100) * 100;
+		var st = window.pageYOffset || document.documentElement.scrollTop;
+		if (st > lastScrollTop && window.pageYOffset > screenViewHeight) {
+			showNavbar = false;
+		} else {
+			showNavbar = true;
+		}
+		if (window.pageYOffset > screenViewHeight) {
+			showNavbarStyle = true;
+		} else {
+			showNavbarStyle = false;
+		}
+		lastScrollTop = st <= 0 ? 0 : st;
+	};
+
+	const handleToggleTheme = () => {
+		if ($theme === 'light') {
+			$theme = 'dark';
+		} else {
+			$theme = 'light';
+		}
+		localStorage.setItem('theme', $theme);
+	};
+
+	onMount(() => {
+		if (browser) {
+			const localStorageTheme = localStorage.getItem('theme');
+			if (localStorageTheme) $theme = localStorageTheme;
+			window.addEventListener('scroll', handleScroll);
+		}
+	});
+
+	onDestroy(() => {
+		if (browser) {
+			window.removeEventListener('scroll', handleScroll);
+		}
+	});
+
+	$effect(() => {
+		let root = document.getElementsByTagName('html')[0];
+		if ($theme === 'light') {
+			root.classList.add('dark');
+		} else {
+			root.classList.remove('dark');
+		}
+	});
+</script>
+
+{#if showNavbar}
+	<div
+		in:fly|global={{
+			y: -100
+		}}
+		class={`fixed inset-x-0 top-0 z-40  w-full border-black px-4 transition-all duration-300 lg:px-6  dark:text-white ${
+			showNavbarStyle ? 'border-b ' : ''
+		}`}
+	>
+		<nav class={` mx-auto flex w-full max-w-7xl flex-col items-center justify-between md:flex-row`}>
+			<div class="flex w-full items-center justify-between">
+				<a href="/"> Logo </a>
+				<div class="flex items-center gap-4">
+					<ul class="hidden space-x-6 md:flex">
+						<li>
+							<a href="/">Home</a>
+						</li>
+					</ul>
+					<button onclick={handleToggleTheme} class="pointer-events-auto">
+						{#if $theme === 'light'}
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke-width="2"
+								stroke="currentColor"
+								class="h-6 w-6"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+								/>
+							</svg>
+						{:else}
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke-width="2"
+								stroke="currentColor"
+								class="h-5 w-5"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+								/>
+							</svg>
+						{/if}
+					</button>
+
+					<button
+						aria-label="Toggle mobile navbar"
+						class="block md:hidden"
+						onclick={handleToggleMobileNavbar}
+					>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							fill="none"
+							viewBox="0 0 24 24"
+							stroke-width="1.5"
+							stroke="currentColor"
+							class="h-6 w-6"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+							/>
+						</svg>
+					</button>
+				</div>
+			</div>
+
+			{#if showMobileNavbar}
+				<!-- svelte-ignore a11y_click_events_have_key_events -->
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<div
+					in:fade|global
+					class="fixed inset-0 z-50 bg-black/60"
+					onclick={handleToggleMobileNavbar}
+				>
+					<div
+						onclick={(e) => {
+							e.stopPropagation();
+						}}
+						in:fly|global={{
+							x: 200
+						}}
+						class={`absolute inset-y-0 right-0 flex w-1/2 flex-col items-center justify-center bg-black p-4 text-white transition-all duration-300 ${
+							!showMobileNavbar ? 'translate-x-full' : ' translate-x-0'
+						}`}
+					>
+						<button
+							aria-label="Toggle mobile navbar"
+							onclick={handleToggleMobileNavbar}
+							class="absolute top-6 right-4"
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke-width="1.5"
+								stroke="currentColor"
+								class="h-6 w-6"
+							>
+								<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+							</svg>
+						</button>
+
+						<ul class="w-full space-y-2 text-right">
+							<li>
+								<a href="/">Home</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			{/if}
+		</nav>
+	</div>
+{/if}
