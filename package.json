@@ -40,7 +40,11 @@
 		]
 	},
 	"dependencies": {
+		"@iconify/svelte": "^4.2.0",
+		"axios": "^1.8.4",
 		"iconify-icon": "^2.3.0",
-		"preload-it": "^1.4.0"
+		"preload-it": "^1.4.0",
+		"uuid": "^11.1.0",
+		"yahoo-finance2": "^2.13.3"
 	}
 }

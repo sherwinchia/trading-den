@@ -1,14 +1,15 @@
-@import 'tailwindcss';
-
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Roboto:wght@100;300;400;500;700;900&display=swap');
+@import 'tailwindcss';
 
 @theme {
 	--font-poppins: Poppins, sans-serif;
+	--color-dark-border: oklch(26.18% 0 270);
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 html {
+	@apply overflow-hidden;
 }
 
 img {
@@ -37,4 +38,16 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type='number'] {
 	-moz-appearance: textfield;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+	width: 0; /* Remove scrollbar space */
+	background: transparent; /* Optional: just make scrollbar invisible */
+}
+/* Optional: show position indicator in red */
+.no-scrollbar::-webkit-scrollbar-thumb {
+}
+
+::-webkit-scrollbar-corner {
+	background: #000000;
 }
